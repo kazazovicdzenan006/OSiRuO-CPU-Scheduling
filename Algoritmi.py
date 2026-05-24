@@ -43,6 +43,67 @@ def sjf_non_preemptive(lista_narudzbi):
 
 
 
+def srtf_preemptive(lista_narudzbi):
+    n = len(lista_narudzbi)
+    trenutno_vrijeme = 0
+    zavrseni = 0
+    min_preostalo = float('inf')
+    aktuelna_indeks = -1
+    zavrseni_procesi = []
+    
+    # Prije početka, svakoj narudžbi postavljamo preostalo vrijeme na njeno puno vrijeme pripreme.
+    # Ovo radimo da bismo osigurali svježe podatke ukoliko su objekti već korišteni u SJF testu.
+    for narudzba in lista_narudzbi:
+        narudzba.preostalo_vrijeme = narudzba.priprema
+    
+    # Dok ne završimo sve narudžbe 
+    while zavrseni != n:
+        # Pronađi narudžbu sa najmanjim PREOSTALIM vremenom koja je stigla 
+        aktuelna_indeks = -1 #postavljamo pocetnu vrijednost kako bi kasnije znali da li smo nesto pronasli ili ne 
+        min_preostalo = float('inf')
+        
+        #prolazimo svaku nedovrsenu narudzbu i trazimo onu sa najmanjim preostalim vremenom pripreme koja je stigla do trenutnog vremena
+        for i in range(n):
+            if lista_narudzbi[i].dolazak <= trenutno_vrijeme and \
+               lista_narudzbi[i].preostalo_vrijeme > 0 and \
+               lista_narudzbi[i].preostalo_vrijeme < min_preostalo:
+                min_preostalo = lista_narudzbi[i].preostalo_vrijeme
+                #kada smo pronasli narudzbu sa najmanjim preostalim vremenom, 
+                # spremamo njen indeks da bismo mogli da joj pristupimo i manipuliramo njome 
+                # (smanjujemo preostalo vrijeme, postavljamo vrijeme zavrsetka itd.)
+                aktuelna_indeks = i
+        
+        # Ako je aktuelna_indeks ostala -1 to znaci da nismo pronasli nijednu narudzbu 
+        # koja je stigla do trenutnog vremena, a da pri tome nije vec izvrsena
+        # u tom slucaju samo pomjerimo trenutno vrijeme naprijed za 1 i nista ne radimo (kuhar ceka)
+        if aktuelna_indeks == -1:
+            trenutno_vrijeme += 1
+            continue
+            
+        # "Radimo" na narudžbi 1 minutu, poslije tog se ponovo provjerava da li je neka druga narudzba stigla sa manjim preostalim vremenom
+        lista_narudzbi[aktuelna_indeks].preostalo_vrijeme -= 1
+        
+        # Ako je gotova 
+        if lista_narudzbi[aktuelna_indeks].preostalo_vrijeme == 0:
+            zavrseni += 1
+            #kreiramo novi objekat Narudzba koji ce imati sve potrebne informacije za ispis rezultata
+            p = lista_narudzbi[aktuelna_indeks]
+            # novom objektu dodjeljujemo sve informacije od zavrsene narudzbe
+            p.vrijeme_zavrsetka = trenutno_vrijeme + 1
+            p.povratno_vrijeme = p.vrijeme_zavrsetka - p.dolazak 
+            p.vrijeme_cekanja = p.povratno_vrijeme - p.priprema 
+            # zavrsenu narudzbu dodajemo u listu zavrsenih procesa
+            zavrseni_procesi.append(p)
+
+        # Nakon obrade trenutne narudzbe, pomjerimo trenutno vrijeme naprijed za 1 minut    
+        trenutno_vrijeme += 1
+        #proces se ponavlja dok ne obradimo sve narudzbe, a nakon toga vracamo listu zavrsenih procesa sa svim potrebnim informacijama za ispis rezultata
+    return zavrseni_procesi
+
+
+
+
+
 #Funkcija za ispis rezultata nakon izvršenja algoritama
 def ispisi_rezultate(rezultati):
     # Sortiramo po ID-u za pregledniji ispis 

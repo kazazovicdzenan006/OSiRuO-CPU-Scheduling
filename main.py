@@ -1,6 +1,6 @@
 
 from Helpers.PomocneFunkcije import prikaziMeni, unesi_podatke
-from Helpers.test import testiraj_sjf
+from Helpers.test import testiraj_sjf, testiraj_srtf
 
 #Glavni meni aplikacije
 def meni():
@@ -11,7 +11,7 @@ def meni():
             testiraj_sjf()
 
         elif izbor == '2':
-            print("Pokrećem SRTF (Preemptive)...")
+            testiraj_srtf()
         elif izbor == '3':
             print("Pokrećem Priority Scheduling...")
         elif izbor == '4':
