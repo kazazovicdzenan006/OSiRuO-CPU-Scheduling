@@ -1,5 +1,5 @@
 # algorithms.py
-from Narudzba import Narudzba
+from Narudzba import Narudzba, TipPrioriteta
 
 def sjf_non_preemptive(lista_narudzbi):
     # 1. Sortiramo po vremenu dolaska kako bi smo znali ko je dosao prvi, a ko posljednji
@@ -100,6 +100,114 @@ def srtf_preemptive(lista_narudzbi):
         #proces se ponavlja dok ne obradimo sve narudzbe, a nakon toga vracamo listu zavrsenih procesa sa svim potrebnim informacijama za ispis rezultata
     return zavrseni_procesi
 
+
+
+def priority_scheduling(lista_narudzbi):
+    n = len(lista_narudzbi)
+    trenutno_vrijeme = 0
+    zavrseni = 0
+    zavrseni_procesi = []
+    
+    # Lista koja prati da li je narudžba već završena
+    oznaceni_zavrseni = [False] * n
+    
+    while zavrseni < n:
+        aktuelna_indeks = -1
+        # Postavljamo na beskonačnost kako bi bilo koji stvarni prioritet (0, 1, 2) bio manji na početku
+        minimalni_prioritet = float('inf') 
+        
+        # Prolazimo kroz sve narudžbe i tražimo onu koja je stigla,
+        # nije završena i ima najveći prioritet (najmanji enum broj).
+        for i in range(n):
+            if lista_narudzbi[i].dolazak <= trenutno_vrijeme and not oznaceni_zavrseni[i]:
+                trenutni_prioritet = lista_narudzbi[i].prioritet
+                
+                # Ako pronađemo strogo bolji prioritet (npr. 0 je bolje od 1)
+                if trenutni_prioritet < minimalni_prioritet:
+                    minimalni_prioritet = trenutni_prioritet
+                    aktuelna_indeks = i
+                
+                # Ako imaju ISTI prioritet, primjenjuje se FCFS (First Come First Served - ko je prije stigao)
+                elif trenutni_prioritet == minimalni_prioritet and aktuelna_indeks != -1:
+                    if lista_narudzbi[i].dolazak < lista_narudzbi[aktuelna_indeks].dolazak:
+                        aktuelna_indeks = i
+                        
+        # Ako u tom trenutku nema pristiglih narudžbi (prazan hod kuhinje)
+        if aktuelna_indeks == -1:
+            trenutno_vrijeme += 1
+            continue
+            
+        # Pošto je Non-Preemptive, kuhar kuha jelo odjednom do kraja
+        narudzba = lista_narudzbi[aktuelna_indeks]
+        
+        # Vrijeme završetka je trenutno vrijeme uvećano za vrijeme potrebno za pripremu
+        narudzba.vrijeme_zavrsetka = trenutno_vrijeme + narudzba.priprema
+        narudzba.povratno_vrijeme = narudzba.vrijeme_zavrsetka - narudzba.dolazak
+        narudzba.vrijeme_cekanja = narudzba.povratno_vrijeme - narudzba.priprema
+        
+        # Pomjeramo sat za onoliko minuta koliko je priprema trajala
+        trenutno_vrijeme += narudzba.priprema
+        
+        # Označavamo narudžbu kao gotovu i dodajemo je u rezultate
+        oznaceni_zavrseni[aktuelna_indeks] = True
+        zavrseni += 1
+        zavrseni_procesi.append(narudzba)
+        
+    return zavrseni_procesi
+
+
+
+
+def priority_preemptive(lista_narudzbi):
+    n = len(lista_narudzbi)
+    trenutno_vrijeme = 0
+    zavrseni = 0
+    zavrseni_procesi = []
+    
+    # Resetujemo preostalo vrijeme za svaki slučaj prije početka simulacije
+    for narudzba in lista_narudzbi:
+        narudzba.preostalo_vrijeme = narudzba.priprema
+        
+    while zavrseni < n:
+        aktuelna_indeks = -1
+        najveci_prioritet = float('inf') # Tražimo najmanji broj (0 je najveći prioritet)
+        
+        # Prolazimo kroz sve narudžbe i tražimo onu koja je stigla, 
+        # nije završena i ima NAJVEĆI prioritet (TipPrioriteta.PONIJETI ima prednost)
+        for i in range(n):
+            if lista_narudzbi[i].dolazak <= trenutno_vrijeme and lista_narudzbi[i].preostalo_vrijeme > 0:
+                # Poređenje radi direktno nad enum vrijednostima (0 < 1 < 2)
+                if lista_narudzbi[i].prioritet < najveci_prioritet:
+                    najveci_prioritet = lista_narudzbi[i].prioritet
+                    aktuelna_indeks = i
+                # Ako imaju isti prioritet, prednost ima ona koja je prije stigla (FCFS)
+                elif lista_narudzbi[i].prioritet == najveci_prioritet:
+                    if lista_narudzbi[i].dolazak < lista_narudzbi[aktuelna_indeks].dolazak:
+                        aktuelna_indeks = i
+                        
+        # Ako nema pristiglih narudžbi (prazan hod)
+        if aktuelna_indeks == -1:
+            trenutno_vrijeme += 1
+            continue
+            
+        # Radimo na odabranoj narudžbi tačno 1 minutu (moguć je prekid u sljedećoj minuti)
+        lista_narudzbi[aktuelna_indeks].preostalo_vrijeme -= 1
+        
+        # Ako je narudžba završena u ovoj minuti
+        if lista_narudzbi[aktuelna_indeks].preostalo_vrijeme == 0:
+            zavrseni += 1
+            aktuelna = lista_narudzbi[aktuelna_indeks]
+            
+            aktuelna.vrijeme_zavrsetka = trenutno_vrijeme + 1
+            aktuelna.povratno_vrijeme = aktuelna.vrijeme_zavrsetka - aktuelna.dolazak
+            aktuelna.vrijeme_cekanja = aktuelna.povratno_vrijeme - aktuelna.priprema
+            
+            zavrseni_procesi.append(aktuelna)
+            
+        # Vrijeme teče minutu po minutu
+        trenutno_vrijeme += 1
+        
+    return zavrseni_procesi
 
 
 

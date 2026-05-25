@@ -8,8 +8,9 @@ def prikaziMeni():
     print("Izaberite neki od ponudenih algoritama:")
     print("[1] Shortest Job First (SJF - Non-Preemptive)")
     print("[2] Shortest Remaining Time First (SRTF - SJF Preemptive)")
-    print("[3] Priority Scheduling")
-    print("[4] Izlaz")
+    print("[3] Priority Scheduling Non Preemptive")
+    print("[4] Priority Scheduling Preemptive")
+    print("[5] Izlaz")
 
 
 #Funkcija za unos podataka o narudžbama
