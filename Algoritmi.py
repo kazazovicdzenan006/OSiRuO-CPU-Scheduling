@@ -210,6 +210,56 @@ def priority_preemptive(lista_narudzbi):
     return zavrseni_procesi
 
 
+def round_robin(lista_narudzbi, quantum):
+    #Sortiramo narudzbe po vremenu dolaska kako bi smo znali ko je dosao prvi, a ko posljednji
+    lista_narudzbi.sort(key=lambda x: x.dolazak)
+    # Prije početka, svakoj narudžbi postavljamo preostalo vrijeme na njeno puno vrijeme pripreme.
+    for narudzba in lista_narudzbi:
+        narudzba.preostalo_vrijeme = narudzba.priprema
+
+    trenutno_vrijeme = 0
+    red = []
+    zavrseni_procesi = []
+    n = len(lista_narudzbi)
+    indeks = 0
+
+    while len(zavrseni_procesi) < n:
+        # Dodajemo sve narudžbe koje su stigle do trenutnog vremena u red
+        while indeks < n and lista_narudzbi[indeks].dolazak <= trenutno_vrijeme:
+            red.append(lista_narudzbi[indeks])
+            indeks += 1
+        
+        if not red:
+            # Ako nema narudžbi u redu, pomjerimo trenutno vrijeme na dolazak sljedeće narudžbe
+            if indeks < n:
+                trenutno_vrijeme = lista_narudzbi[indeks].dolazak
+                continue
+            break
+            # Ako nema narudžbi u redu i nema više narudžbi koje dolaze, završavamo simulaciju
+        trenutna = red.pop(0)
+        # Ako je trenutna narudžba već završena (može se desiti da je završila dok je bila u redu), preskačemo je
+        if trenutna.preostalo_vrijeme <= 0:
+            continue
+        # Radimo na trenutnoj narudžbi maksimalno quantum minuta ili dok ne završi, šta god prije nastupi
+        korak = min(quantum, trenutna.preostalo_vrijeme)
+        # Smanjujemo preostalo vrijeme trenutne narudžbe za korak koji smo odabrali
+        trenutna.preostalo_vrijeme -= korak
+        # Pomjeramo trenutno vrijeme naprijed za korak minuta
+        trenutno_vrijeme += korak
+        # Dodajemo sve narudžbe koje su stigle do trenutnog vremena u red (nakon što smo pomjerili vrijeme)
+        while indeks < n and lista_narudzbi[indeks].dolazak <= trenutno_vrijeme:
+            red.append(lista_narudzbi[indeks])
+            indeks += 1
+        # Ako je trenutna narudžba završila, dodajemo je u listu završenih procesa sa svim potrebnim informacijama za ispis rezultata
+        if trenutna.preostalo_vrijeme == 0:
+            trenutna.vrijeme_zavrsetka = trenutno_vrijeme
+            trenutna.povratno_vrijeme = trenutna.vrijeme_zavrsetka - trenutna.dolazak
+            trenutna.vrijeme_cekanja = trenutna.povratno_vrijeme - trenutna.priprema
+            zavrseni_procesi.append(trenutna)
+        else:
+            red.append(trenutna)
+
+    return zavrseni_procesi
 
 
 #Funkcija za ispis rezultata nakon izvršenja algoritama
